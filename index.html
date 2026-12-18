@@ -12,8 +12,8 @@ body{background:#f4f3ef}main{background:#faf9f6}nav{background:#faf9f6f5}section
 .shelf-row .spine{max-width:100%;}
 
 .spine img{pointer-events:none;user-select:none;-webkit-user-drag:none}.spine{user-select:none;-webkit-touch-callout:none;touch-action:pan-y}.spine.drag-source{opacity:.35}.spine.drop-before{outline:2px solid #777;outline-offset:1px;box-shadow:-4px 0 #777}.spine.drop-after{outline:2px solid #777;outline-offset:1px;box-shadow:4px 0 #777}.drag-ghost{position:fixed!important;z-index:9999!important;pointer-events:none!important;margin:0!important;opacity:.95;transform:translate(-50%,-65%) rotate(-4deg);filter:drop-shadow(3px 5px 5px #0004)}
-</style><main id="app"></main><dialog id="viewer"><img id="big"><button onclick="viewer.close()">닫기</button></dialog><script>
-const cats0=['히가시노 게이고','소설 · 문학','인문 · 철학','역사 · 과학 · 우주','건축 · 디자인','에세이','독서모임 (JC)','기타'];const colors=['#394f60','#8b5147','#65765e','#927c58','#58545e','#526c79'];let cats=[...cats0],books=[];let apiItems=[];let page='home',editing=null;const app=document.querySelector('#app');const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const opts=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');function go(p){page=p;render();scrollTo(0,0)}function nav(){return `<nav><button onclick="go('home')">▥ 서재</button><button onclick="edit()">＋ 책 등록</button><button onclick="go('settings')">⚙ 설정</button></nav>`}function head(t){return `<header><button onclick="go('home')">‹ 서재</button><h2>${t}</h2></header>`}function render(){if(page==='home'){app.innerHTML=`<header><div><small>MY LIBRARY</small><h1>나의 서재</h1><small>나의 책 ${books.length}권</small></div><button onclick="go('search')">⌕ 검색</button></header>`+cats.map(c=>{let bs=books.filter(b=>b.cat===c),rows=[];rows=[bs];return `<section><div class="heading"><b>${esc(c)}</b><small>${bs.length}권</small></div>${(rows.length?rows:[[]]).map(row=>`<div class="shelf">${row.length?row.map(b=>spine(b)).join(''):'<span class="empty">아직 비어 있는 책장</span>'}</div>`).join('')}</section>`}).join('')+(books.some(b=>b.source)?'<p class="muted">도서 정보 제공: YES24</p>':'')+nav();layoutShelves()}else if(page==='search'){let y=String(new Date().getFullYear());app.innerHTML=head('서재 검색')+`<input id="q" placeholder="책 제목 또는 작가" oninput="results()"><div class="pair"><div><label>완독 연도</label><select id="yr" onchange="results()">${opts(['전체',...Array.from(new Set([y,String(+y-1),...books.map(b=>b.end.slice(0,4)).filter(Boolean)])).sort().reverse(),'날짜 미등록'],'전체')}</select></div><div><label>책장 분류</label><select id="ct" onchange="results()">${opts(['전체',...cats],'전체')}</select></div></div><div id="results"></div>`+nav();results()}else if(page==='settings'){app.innerHTML=head('설정')+`<h3>대분류 관리</h3>`+cats.map((c,i)=>`<div class="line"><span style="flex:1">${esc(c)}</span><button onclick="move(${i},-1)">↑</button><button onclick="move(${i},1)">↓</button><button onclick="rename(${i})">수정</button><button onclick="removeCat(${i})">삭제</button></div>`).join('')+`<button class="primary" onclick="addCat()">＋ 대분류 추가</button><h3>도서 검색 연결</h3><p class="muted">YES24 · Cloudflare 중계 서버 연결 방식</p>${syncPanel()}<h3>데이터 관리</h3><p class="muted">기기 내부에 자동 저장됩니다. 브라우저 데이터 삭제에 대비해 백업하세요.</p><button onclick="backup()">백업 내보내기</button> <button onclick="document.getElementById('restoreFile').click()">백업 복원</button><input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restore(this)"><p class="muted">복원은 기존 기록을 교체합니다.</p><hr><p style="text-align:center">나의 서재<br><small>MY LIBRARY · v0.7.0</small></p>`+nav()}}function results(){let q=document.querySelector('#q').value.toLowerCase(),y=yr.value,c=ct.value,bs=books.filter(b=>(b.title+' '+b.author).toLowerCase().includes(q)&&(c==='전체'||c===b.cat)&&(y==='전체'||(y==='날짜 미등록'?!b.end:b.end.startsWith(y))));document.querySelector('#results').innerHTML=`<p class="muted">검색 결과 ${bs.length}권</p>`+bs.map(b=>`<div class="line"><span style="width:12px;height:48px;background:${b.color};border-radius:2px"></span><div style="flex:1"><b>${esc(b.title)}</b><br><small>${esc(b.author)} · ${esc(b.end||'날짜 미등록')}</small></div><button onclick="detail('${b.id}')">›</button></div>`).join('')}
+.sync-conflict{border:1px solid #d4b88a;background:#fffaf1;border-radius:8px;padding:12px;margin-top:12px}.sync-conflict .pair>div{background:#fff;border:1px solid #e3dfd7;border-radius:6px;padding:8px;font-size:13px}.sync-conflict .pair p{margin:6px 0 0}.sync-conflict button{margin-top:6px}button:disabled{opacity:.5;cursor:default}#syncControls button{margin-bottom:4px}</style><main id="app"></main><dialog id="viewer"><img id="big"><button onclick="viewer.close()">닫기</button></dialog><script>
+const cats0=['히가시노 게이고','소설 · 문학','인문 · 철학','역사 · 과학 · 우주','건축 · 디자인','에세이','독서모임 (JC)','기타'];const colors=['#394f60','#8b5147','#65765e','#927c58','#58545e','#526c79'];let cats=[...cats0],books=[];let apiItems=[];let page='home',editing=null;const app=document.querySelector('#app');const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const opts=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');function go(p){page=p;render();scrollTo(0,0);if(p==='home'||p==='settings')queueSync(400)}function nav(){return `<nav><button onclick="go('home')">▥ 서재</button><button onclick="edit()">＋ 책 등록</button><button onclick="go('settings')">⚙ 설정</button></nav>`}function head(t){return `<header><button onclick="go('home')">‹ 서재</button><h2>${t}</h2></header>`}function render(){if(page==='home'){app.innerHTML=`<header><div><small>MY LIBRARY</small><h1>나의 서재</h1><small>나의 책 ${books.length}권</small></div><button onclick="go('search')">⌕ 검색</button></header>`+cats.map(c=>{let bs=books.filter(b=>b.cat===c),rows=[];rows=[bs];return `<section><div class="heading"><b>${esc(c)}</b><small>${bs.length}권</small></div>${(rows.length?rows:[[]]).map(row=>`<div class="shelf">${row.length?row.map(b=>spine(b)).join(''):'<span class="empty">아직 비어 있는 책장</span>'}</div>`).join('')}</section>`}).join('')+(books.some(b=>b.source)?'<p class="muted">도서 정보 제공: YES24</p>':'')+nav();layoutShelves()}else if(page==='search'){let y=String(new Date().getFullYear());app.innerHTML=head('서재 검색')+`<input id="q" placeholder="책 제목 또는 작가" oninput="results()"><div class="pair"><div><label>완독 연도</label><select id="yr" onchange="results()">${opts(['전체',...Array.from(new Set([y,String(+y-1),...books.map(b=>b.end.slice(0,4)).filter(Boolean)])).sort().reverse(),'날짜 미등록'],'전체')}</select></div><div><label>책장 분류</label><select id="ct" onchange="results()">${opts(['전체',...cats],'전체')}</select></div></div><div id="results"></div>`+nav();results()}else if(page==='settings'){app.innerHTML=head('설정')+`<h3>대분류 관리</h3>`+cats.map((c,i)=>`<div class="line"><span style="flex:1">${esc(c)}</span><button onclick="move(${i},-1)">↑</button><button onclick="move(${i},1)">↓</button><button onclick="rename(${i})">수정</button><button onclick="removeCat(${i})">삭제</button></div>`).join('')+`<button class="primary" onclick="addCat()">＋ 대분류 추가</button><h3>도서 검색 연결</h3><p class="muted">YES24 · Cloudflare 중계 서버 연결 방식</p>${syncPanel()}<h3>데이터 관리</h3><p class="muted">기기 내부에 자동 저장됩니다. 브라우저 데이터 삭제에 대비해 백업하세요.</p><button onclick="backup()">백업 내보내기</button> <button onclick="document.getElementById('restoreFile').click()">백업 복원</button><input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restore(this)"><p class="muted">복원은 기존 기록을 교체합니다.</p><hr><p style="text-align:center">나의 서재<br><small>MY LIBRARY · v0.7.1</small></p>`+nav()}}function results(){let q=document.querySelector('#q').value.toLowerCase(),y=yr.value,c=ct.value,bs=books.filter(b=>(b.title+' '+b.author).toLowerCase().includes(q)&&(c==='전체'||c===b.cat)&&(y==='전체'||(y==='날짜 미등록'?!b.end:b.end.startsWith(y))));document.querySelector('#results').innerHTML=`<p class="muted">검색 결과 ${bs.length}권</p>`+bs.map(b=>`<div class="line"><span style="width:12px;height:48px;background:${b.color};border-radius:2px"></span><div style="flex:1"><b>${esc(b.title)}</b><br><small>${esc(b.author)} · ${esc(b.end||'날짜 미등록')}</small></div><button onclick="detail('${b.id}')">›</button></div>`).join('')}
 function detail(id){let b=books.find(x=>x.id===id);page='detail';app.innerHTML=head('도서 상세')+`<div class="detail">${b.cover?`<img class="cover coverimg" src="${esc(b.cover)}">`:`<div class="cover" style="background:${b.color}">${esc(b.title)}</div>`}<div><h2>${esc(b.title)}</h2><p>${esc(b.author)}<br><small>${esc(b.publisher||'')}</small><br><small>${esc(b.cat)}</small></p>${b.start?`<small>시작일 ${b.start}</small><br>`:''}${b.end?`<small>완독일 ${b.end}</small>`:''}${b.source?`<p class="muted">도서 정보 제공: YES24 · <a href="${esc(b.link)}" target="_blank" rel="noopener">상품 상세</a></p>`:''}</div></div><button style="margin-top:16px" onclick="edit('${id}')">편집</button><section><h3>나의 감상</h3><p>${esc(b.review||'아직 기록한 감상이 없습니다.')}</p></section><section><h3>기억하고 싶은 페이지</h3><div class="photos">${b.photos.map((p,i)=>`<img src="${esc(p)}" onclick="showPhoto('${id}',${i})">`).join('')}</div><button onclick="edit('${id}')">사진 추가</button></section>`+nav();scrollTo(0,0)}function showPhoto(id,i){big.src=books.find(b=>b.id===id).photos[i];viewer.showModal()}
 function edit(id){editing=id?structuredClone(books.find(b=>b.id===id)):{id:Date.now().toString(),title:'',author:'',cat:cats[0],start:'',end:'',review:'',photos:[],cover:'',color:colors[books.length%6]};page='edit';let b=editing;app.innerHTML=head(id?'도서 편집':'책 등록')+`<p class="muted">YES24에서 도서 정보를 검색합니다.</p><div class="pair"><input id="apiquery" placeholder="YES24 도서 검색"><button onclick="searchAPI()">검색</button></div><div id="apiresults"></div><form id="form"><label>책 제목 *</label><input name="title" required value="${esc(b.title)}"><label>작가</label><input name="author" value="${esc(b.author)}"><label>출판사</label><input name="publisher" value="${esc(b.publisher)}"><div class="pair"><div><label>책 높이(mm)</label><input name="mm" type="number" min="60" max="500" value="${esc(b.mm)}"></div><div><label>페이지 수</label><input name="pages" type="number" min="1" max="10000" value="${esc(b.pages)}"></div></div><label>책 두께(mm, 선택)</label><input name="thickness" type="number" min="1" max="200" value="${esc(b.thickness)}"><label>실제 책등 사진 (선택)</label><input type="file" accept="image/*" onchange="loadSpine(this)"><div id="spinepreview"></div><label>표지 사진</label><input type="file" accept="image/*" onchange="loadImages(this,true)"><div id="coverpreview"></div><label>책장 선택 *</label><select name="cat">${opts(cats,b.cat)}</select><div class="pair"><div><label>시작일 (선택)</label><input type="date" name="start" value="${esc(b.start)}"></div><div><label>완독일 (선택)</label><input type="date" name="end" value="${esc(b.end)}"></div></div><label>나의 감상</label><textarea name="review">${esc(b.review)}</textarea><label>기억하고 싶은 페이지</label><input type="file" accept="image/*" multiple onchange="loadImages(this,false)"><div id="photopreview" class="photos"></div><button class="primary" type="submit">${id?'저장':'책장에 꽂기'}</button>${id?`<button type="button" class="danger" onclick="deleteBook('${id}')">도서 삭제</button>`:''}</form>`+nav();preview();form.onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(form));if(!data.title.trim())return;if(data.start&&data.end&&data.start>data.end){alert('완독일은 시작일 이후여야 합니다.');return}Object.assign(editing,data);let i=books.findIndex(x=>x.id===editing.id);if(i<0)books.push(editing);else books[i]=editing;await save();go('home')};scrollTo(0,0)}function preview(){spinepreview.innerHTML=editing.spine?`<img src="${esc(editing.spine)}" style="height:90px;max-width:80px"><button type="button" onclick="editing.spine='';preview()">책등 삭제</button>`:'';coverpreview.innerHTML=editing.cover?`<img src="${esc(editing.cover)}" style="width:65px"><button type="button" onclick="editing.cover='';preview()">삭제</button>`:'';photopreview.innerHTML=editing.photos.map((p,i)=>`<div><img src="${esc(p)}"><button type="button" onclick="editing.photos.splice(${i},1);preview()">삭제</button></div>`).join('')}async function loadImages(input,cover){let target=editing;for(let f of input.files){let data=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});if(!validImage(data)){alert("지원하지 않는 이미지 형식입니다.");continue}if(cover){target.cover=data;await palette(target,data);}else target.photos.push(data)}if(page==='edit'&&editing===target)preview()}function spine(b){let h=(+b.mm||200)*.64,w=Math.max(5,(+b.thickness||((+b.pages||300)*.055+2))*.64);let bg=b.cover?`linear-gradient(0deg,${b.color} 0%,${b.color}dd 55%,${b.color}55),url('${encodeURI(b.cover).replace(/'/g,'%27')}')`:`linear-gradient(180deg,${b.color},${b.color} 90%,#0003)`;let author=(b.author||'').split(/\s+저(?:\/|$)|\s+역(?:\/|$)/)[0].trim();let titleSize=Math.min(13,w*.78,(h-8)*.52/Math.max(1,Array.from(b.title).length));let authorSize=Math.min(9,w*.75,(h-8)*.44/Math.max(1,Array.from(author).length));return `<button class="spine" data-book-id="${esc(b.id)}" style="width:${w}px;height:${h}px;background-color:${b.color};background-image:${esc(bg)};color:${b.ink||'white'}" onclick="detail('${b.id}')" title="${esc(b.title+' · '+b.author)}" aria-label="${esc(b.title)}"><b style="font-size:${Math.max(.1,titleSize)}px">${esc(b.title)}</b><small style="font-size:${Math.max(.1,authorSize)}px">${esc(author)}</small>${b.spine?`<img src="${esc(b.spine)}" onload="fitSpine(this)" onerror="this.remove()" alt="">`:''}</button>`}let shelfFrame=0;
 function scheduleShelves(){if(page!=='home'||shelfFrame)return;shelfFrame=requestAnimationFrame(()=>{shelfFrame=0;if(page==='home')layoutShelves()})}
@@ -46,24 +46,212 @@ window.addEventListener('pointercancel',()=>finishBookDrag(false));window.addEve
 app.addEventListener('click',e=>{if(e.target.closest('.spine')&&(drag?.active||Date.now()<suppressClickUntil)){e.preventDefault();e.stopImmediatePropagation()}},true);
 app.addEventListener('contextmenu',e=>{if(e.target.closest('.spine'))e.preventDefault()});
 
-// Cloud sync: local data remains authoritative until explicit first connection.
+// Cloud sync v0.7.1 — explicit conflict recovery; credentials stay on this device.
 const SYNC_URL='https://my-library-sync.ghostkidary.workers.dev/';
-let syncKey='', syncMeta={revision:null,dirty:false}, syncBusy=false, syncTimer=0, syncStatus='연결 안 됨', syncReady=false;
-function syncLabel(s){syncStatus=s;const el=document.getElementById('syncStatus');if(el)el.textContent=s;}
-function syncPanel(){return `<h3>PC · 아이폰 동기화</h3><p id="syncStatus" class="muted">${esc(syncStatus)}</p><button onclick="connectSync()">인증키 연결</button> <button onclick="runSync(true)">지금 동기화</button> <button onclick="disconnectSync()">연결 해제</button><p class="muted">최초 연결 시 가져오기 또는 업로드를 확인합니다. 충돌 시 자동 덮어쓰지 않습니다.</p>`;}
-function persistLocal(){return new Promise((resolve,reject)=>{try{const t=db.transaction('state','readwrite');t.objectStore('state').put({cats,books,syncMeta},'library');t.oncomplete=resolve;t.onerror=t.onabort=()=>reject(t.error);}catch(e){reject(e)}})}
-async function requestSync(method,body){const r=await fetch(SYNC_URL,{method,headers:{Authorization:'Bearer '+syncKey,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store'});const j=await r.json();if(!r.ok||!j.success){const e=Error(j.message||r.status);e.status=r.status;throw e}return j;}
-function validRemote(d){return d&&Array.isArray(d.cats)&&d.cats.length&&d.cats.every(c=>typeof c==='string'&&c.trim())&&new Set(d.cats).size===d.cats.length&&Array.isArray(d.books)&&new Set(d.books.map(b=>b?.id)).size===d.books.length&&d.books.every(b=>b&&typeof b.id==='string'&&/^[a-zA-Z0-9_-]+$/.test(b.id)&&typeof b.title==='string'&&typeof b.author==='string'&&typeof b.end==='string'&&d.cats.includes(b.cat)&&Array.isArray(b.photos)&&b.photos.every(validImage)&&validImage(b.cover||'')&&validImage(b.spine||'')&&/^#[0-9a-f]{6}$/i.test(b.color)&&(!b.ink||/^#[0-9a-f]{3,6}$/i.test(b.ink)||b.ink==='white'));}
-function queueSync(){clearTimeout(syncTimer);if(syncKey&&syncReady)syncTimer=setTimeout(()=>runSync(false),1200);}
-async function connectSync(){if(syncBusy)return;const k=prompt('Cloudflare에 등록한 32자리 인증키를 입력하세요.');if(k===null)return;if(k.trim().length!==32)return alert('32자리 인증키를 확인하세요.');syncKey=k.trim();syncReady=false;try{await runSync(true,true);}catch(e){} }
-function disconnectSync(){if(syncBusy)return;clearTimeout(syncTimer);syncKey='';syncReady=false;try{localStorage.removeItem('my-library-sync-key')}catch(e){}syncLabel('연결 해제 · 기기 기록 유지');}
-async function runSync(manual=false,connecting=false){if(syncBusy)return;if(!syncKey){if(manual)alert('먼저 인증키를 연결하세요.');return}if(!connecting&&!syncReady)return;if(page==='edit'||drag||reorderSaving){if(manual)alert('편집을 마친 후 동기화하세요.');else queueSync();return}syncBusy=true;syncLabel('동기화 중…');try{const before=JSON.stringify({cats,books});const remote=await requestSync('GET');if(!Number.isSafeInteger(remote.revision)||remote.revision<0|| (remote.data!==null&&!validRemote(remote.data)))throw Error('서버 데이터 형식 확인 필요');if(before!==JSON.stringify({cats,books})||page==='edit'||drag){syncLabel('변경 감지 · 다시 동기화 필요');return}let push=false,pull=false;
-if(connecting||syncMeta.revision===null){if(remote.data===null){if(!books.length&&!confirm('현재 빈 서재를 서버에 등록할까요?'))return;if(books.length&&!confirm('현재 기기의 '+books.length+'권을 서버에 최초 업로드할까요?'))return;push=true;}else if(before===JSON.stringify(remote.data)){syncMeta={revision:remote.revision,dirty:false};await persistLocal();}else{if(!confirm('서버의 '+remote.data.books.length+'권을 이 기기로 가져올까요? 현재 기기 기록은 교체됩니다. 먼저 백업하세요. 취소하면 연결하지 않습니다.'))return;pull=true;}}
-else if(remote.revision!==syncMeta.revision){if(syncMeta.dirty||remote.data===null){syncLabel('충돌 · 자동 덮어쓰기 중단');if(manual)alert('서버와 기기 기록이 달라 자동 동기화를 중단했습니다. 양쪽을 백업한 후 연결을 다시 설정하세요.');return}pull=true;}else if(syncMeta.dirty)push=true;
-if(push){const payload=JSON.parse(before);const j=await requestSync('PUT',{data:payload,revision:remote.revision});if(!Number.isSafeInteger(j.revision)||j.revision!==remote.revision+1)throw Error('서버 버전 확인 필요');syncMeta={revision:j.revision,dirty:before!==JSON.stringify({cats,books})};await persistLocal();}
-if(pull){if(before!==JSON.stringify({cats,books})||page==='edit'||drag)throw Error('기기 변경 감지 · 다시 시도');const old={cats,books,syncMeta};cats=remote.data.cats;books=remote.data.books;syncMeta={revision:remote.revision,dirty:false};try{await persistLocal()}catch(e){({cats,books,syncMeta}=old);throw e}if(page==='home'||page==='settings')render();else go('home');}
-syncReady=true;try{localStorage.setItem('my-library-sync-key',syncKey)}catch(e){}syncLabel('동기화 완료 · '+new Date().toLocaleTimeString('ko-KR'));if(syncMeta.dirty)queueSync();
-}catch(e){syncLabel(e.status===409?'충돌 · 자동 덮어쓰기 중단':'동기화 실패 · 기기 기록 유지');if(manual)alert('동기화 실패: '+e.message);if(connecting){syncKey='';syncReady=false;}}finally{syncBusy=false;if(connecting&&!syncReady){syncKey='';syncLabel('연결되지 않음 · 기기 기록 유지');}}}
-window.addEventListener('online',()=>runSync(false));window.addEventListener('focus',()=>runSync(false));document.addEventListener('visibilitychange',()=>{if(!document.hidden)runSync(false)});
-(async()=>{app.textContent='서재 불러오는 중…';try{db=await openDB();let d=await readState();if(d){cats=d.cats;books=d.books;if(d.syncMeta)syncMeta=d.syncMeta}try{syncKey=localStorage.getItem("my-library-sync-key")||""}catch(e){}syncReady=!!syncKey&&syncMeta.revision!==null;if(syncReady)syncStatus="연결됨 · 확인 중";render();if(syncReady)runSync(false)}catch(e){app.textContent='기기 저장소를 열 수 없습니다. 브라우저 설정을 확인하고 다시 접속하세요.'}})();
+const KEY_NAME='my-library-sync-key';
+let syncKey='', syncMeta={revision:null,dirty:false,baseHash:null,conflict:false},
+    syncBusy=false,syncTimer=0,syncStatus='연결 안 됨',syncConflict=null,
+    authRejected=false,syncRecoveryAvailable=false,syncInitialized=false;
+const librarySnapshot=()=>structuredClone({cats,books});
+function canonical(value){
+  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';
+  if(value&&typeof value==='object')return '{'+Object.keys(value).filter(k=>value[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
+  return JSON.stringify(value);
+}
+async function snapshotHash(data){
+  const bytes=new TextEncoder().encode(canonical(data));
+  const result=await crypto.subtle.digest('SHA-256',bytes);
+  return [...new Uint8Array(result)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function syncLabel(s){
+  syncStatus=s;
+  const el=document.getElementById('syncStatus');if(el)el.textContent=s;
+  const controls=document.getElementById('syncControls');if(controls)controls.innerHTML=syncControls();
+}
+function syncControls(){
+  const disabled=syncBusy?' disabled':'';
+  const c=syncConflict;
+  return `<button onclick="connectSync()"${disabled}>${syncKey&&!authRejected?'연결 확인':'인증키 연결'}</button> <button onclick="runSync(true)"${disabled}>지금 동기화</button> <button onclick="disconnectSync()"${disabled}>연결 해제</button>
+  ${c?`<div class="sync-conflict"><strong>동기화 충돌</strong><p>두 기록이 달라 자동 저장을 중단했어요. 보관할 기록을 선택하세요.</p><div class="pair"><div><b>서버 기록</b><p>${c.data===null?'저장된 서재 없음':c.data.books.length+'권'}<br><small>버전 ${c.revision}</small></p></div><div><b>현재 기기 기록</b><p>${books.length}권<br><small>버전 ${syncMeta.revision??'미확인'}</small></p></div></div><button onclick="backup()">현재 기록 백업</button> <button onclick="backupServerConflict()">서버 기록 백업</button><button class="primary" onclick="resolveSync('server')"${disabled}${c.data===null?' disabled':''}>서버 기록 가져오기</button><button class="primary" onclick="resolveSync('device')"${disabled}>현재 기기 기록 업로드</button><p class="muted">선택하지 않으면 두 기록은 그대로 유지됩니다. 교체 전 양쪽 기록을 이 기기에 별도 보관합니다.</p></div>`:''}
+  ${syncRecoveryAvailable?`<p class="muted">최근 충돌 복구 이전 기록</p><button onclick="downloadRecovery('device')"${disabled}>이전 기기 기록 내보내기</button> <button onclick="downloadRecovery('server')"${disabled}>이전 서버 기록 내보내기</button>`:''}`;
+}
+function syncPanel(){return `<h3>PC · 아이폰 동기화</h3><p id="syncStatus" class="muted" role="status">${esc(syncStatus)}</p><div id="syncControls">${syncControls()}</div><p class="muted">변경 후 자동 저장 · 앱 실행 및 복귀 시 최신 기록 확인. 충돌 시 자동 덮어쓰지 않습니다.</p>`;}
+function persistLocal(){
+  const value=structuredClone({cats,books,syncMeta});
+  return new Promise((resolve,reject)=>{try{const t=db.transaction('state','readwrite');t.objectStore('state').put(value,'library');t.oncomplete=resolve;t.onerror=t.onabort=()=>reject(t.error||Error('Local storage error'));}catch(e){reject(e)}});
+}
+function syncRecord(key,value){
+  return new Promise((resolve,reject)=>{try{const write=arguments.length>1;const t=db.transaction('state',write?'readwrite':'readonly');const o=t.objectStore('state');const req=write?o.put(value,key):o.get(key);t.oncomplete=()=>resolve(write?undefined:req.result);t.onerror=t.onabort=()=>reject(t.error||Error('Local storage error'));}catch(e){reject(e)}});
+}
+function exportSnapshot(data,name){
+  if(!data){alert('저장된 서버 기록이 없습니다.');return;}
+  const url=URL.createObjectURL(new Blob([JSON.stringify({version:4,cats:data.cats,books:data.books})],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='my-library-'+name+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function backupServerConflict(){if(syncConflict)exportSnapshot(syncConflict.data,'server');}
+async function downloadRecovery(side){
+  try{const r=await syncRecord('sync-recovery');exportSnapshot(r?.[side],'before-recovery-'+side);}catch{alert('복구 백업을 불러오지 못했습니다.');}
+}
+async function requestSync(method,body,key=syncKey){
+  const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+    const r=await fetch(SYNC_URL,{method,headers:{Authorization:'Bearer '+key,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',signal:controller.signal});
+    const j=await r.json();if(!r.ok||!j.success){const e=Error(j.message||r.status);e.status=r.status;throw e}return j;
+  }finally{clearTimeout(timeout)}
+}
+function validRemote(d){return d&&Array.isArray(d.cats)&&d.cats.length&&d.cats.every(c=>typeof c==='string'&&c.trim())&&new Set(d.cats).size===d.cats.length&&Array.isArray(d.books)&&new Set(d.books.map(b=>b?.id)).size===d.books.length&&d.books.every(b=>b&&typeof b.id==='string'&&/^[a-zA-Z0-9_-]+$/.test(b.id)&&typeof b.title==='string'&&typeof b.author==='string'&&typeof b.end==='string'&&(!b.end||/^\d{4}-\d{2}-\d{2}$/.test(b.end))&&(!b.start||/^\d{4}-\d{2}-\d{2}$/.test(b.start))&&d.cats.includes(b.cat)&&Array.isArray(b.photos)&&b.photos.every(validImage)&&validImage(b.cover||'')&&validImage(b.spine||'')&&/^#[0-9a-f]{6}$/i.test(b.color)&&(!b.ink||/^#[0-9a-f]{3,6}$/i.test(b.ink)||b.ink==='white')&&(!b.link||/^https:\/\//i.test(b.link)));}
+async function readRemote(key=syncKey){
+  const r=await requestSync('GET',undefined,key);
+  if(!Number.isSafeInteger(r.revision)||r.revision<0||(r.data===null?r.revision!==0:r.revision===0||!validRemote(r.data)))throw Error('서버 데이터 형식 확인 필요');
+  return r;
+}
+function idleForSync(){return (page==='home'||page==='settings')&&!drag&&!reorderSaving&&!document.querySelector('dialog[open]');}
+function unchanged(before){return canonical({cats,books})===canonical(before);}
+function queueSync(delay=1200){clearTimeout(syncTimer);if(syncInitialized&&syncKey&&!authRejected&&!syncMeta.conflict)syncTimer=setTimeout(()=>runSync(false),delay);}
+function syncOnReturn(){if(syncInitialized&&syncKey&&!authRejected){if(syncBusy)queueSync(1500);else runSync(false);}}
+function rememberKey(key){
+  syncKey=key;authRejected=false;
+  try{localStorage.setItem(KEY_NAME,key);return true}catch{return false}
+}
+function doneSync(){
+  let stored=false;try{stored=localStorage.getItem(KEY_NAME)===syncKey}catch{}
+  syncConflict=null;syncLabel('동기화 완료 · '+new Date().toLocaleTimeString('ko-KR')+(stored?'':' · 인증키 저장 실패'));
+}
+async function markConflict(remote){
+  syncConflict=remote;syncMeta={...syncMeta,conflict:true};clearTimeout(syncTimer);
+  syncLabel('충돌 · 자동 덮어쓰기 중단');
+  await persistLocal();
+}
+async function saveRecovery(local,remote){
+  await syncRecord('sync-recovery',{device:local,server:remote.data,revision:remote.revision,createdAt:new Date().toISOString()});
+  syncRecoveryAvailable=true;
+}
+async function acceptSame(remote,hash){
+  syncMeta={revision:remote.revision,dirty:false,baseHash:hash,conflict:false};
+  await persistLocal();doneSync();
+}
+async function applyRemote(remote,hash,before){
+  if(!unchanged(before)||!idleForSync())throw Error('편집이 진행 중입니다. 다시 시도하세요.');
+  const old={cats,books,syncMeta};const y=scrollY;
+  app.inert=true;
+  try{
+    cats=structuredClone(remote.data.cats);books=structuredClone(remote.data.books);syncMeta={revision:remote.revision,dirty:false,baseHash:hash,conflict:false};
+    try{await persistLocal()}catch(e){({cats,books,syncMeta}=old);throw e}
+    render();scrollTo(0,y);doneSync();
+  }finally{app.inert=false;}
+}
+async function pushSnapshot(before,remote,hash){
+  const data=JSON.stringify(before);
+  if(new TextEncoder().encode(data).length>1800000)throw Error('서재가 서버의 1.8MB 저장 한도를 초과합니다. 기기 기록은 유지됩니다.');
+  const j=await requestSync('PUT',{data:before,revision:remote.revision});
+  if(j.revision!==remote.revision+1)throw Error('서버 버전 확인 필요');
+  syncMeta={revision:j.revision,dirty:!unchanged(before),baseHash:hash,conflict:false};
+  await persistLocal();doneSync();
+  if(syncMeta.dirty)queueSync();
+}
+function syncError(error,manual){
+  if(error.status===401){authRejected=true;syncLabel('인증 실패 · 인증키 확인 필요');}
+  else if(error.status===409){syncMeta.conflict=true;syncLabel('충돌 · 서버 기록이 다시 변경됨');}
+  else if(!navigator.onLine)syncLabel('오프라인 · 기기 기록 유지');
+  else syncLabel('동기화 실패 · 기기 기록 유지');
+  if(manual)alert('동기화 실패: '+(error.status===409?'서버 기록이 변경됐습니다. 다시 확인해 주세요.':error.message));
+}
+async function connectSync(){
+  if(syncBusy)return;
+  if(syncKey&&!authRejected){await runSync(true);return;}
+  const input=prompt('Cloudflare에 등록한 32자리 인증키를 입력하세요.');if(input===null)return;
+  const key=input.trim();if(key.length!==32)return alert('32자리 인증키를 확인하세요.');
+  await runSync(true,key);
+}
+function disconnectSync(){
+  if(syncBusy)return;clearTimeout(syncTimer);syncKey='';authRejected=false;syncConflict=null;
+  // The next connection must compare records explicitly, even if the same key is used.
+  syncMeta={...syncMeta,revision:null,baseHash:null,conflict:false};
+  try{localStorage.removeItem(KEY_NAME)}catch{}
+  persistLocal().catch(()=>alert('연결 상태 저장 실패. 기기 기록은 유지됩니다.'));
+  syncLabel('연결 해제 · 기기 기록 유지');
+}
+async function runSync(manual=false,newKey=null){
+  if(!syncInitialized||syncBusy)return;
+  const key=newKey||syncKey;
+  if(!key){if(manual)alert('먼저 인증키를 연결하세요.');return;}
+  if(!manual&&(authRejected||syncConflict||document.hidden))return;
+  if(!idleForSync()){if(manual)alert('편집을 마친 후 동기화하세요.');return;}
+  if(!navigator.onLine){syncLabel('오프라인 · 기기 기록 유지');return;}
+  clearTimeout(syncTimer);syncBusy=true;syncLabel('동기화 중…');
+  try{
+    const before=librarySnapshot(),remote=await readRemote(key);
+    if(newKey){
+      // Verified by GET. Do not clear a valid saved key on cancellation or failure.
+      rememberKey(key);syncMeta={...syncMeta,revision:null,baseHash:null,conflict:false};await persistLocal();
+    }
+    const bh=await snapshotHash(before),rh=remote.data===null?null:await snapshotHash(remote.data);
+    if(!unchanged(before)||!idleForSync()){syncLabel('변경 감지 · 동기화 대기');queueSync();return;}
+    if(remote.data!==null&&bh===rh){await acceptSame(remote,rh);return;}
+    if(remote.data===null&&syncMeta.revision===null&&!syncMeta.conflict&&newKey){
+      if(confirm('서버에 저장된 서재가 없습니다. 현재 기기의 '+books.length+'권을 최초 업로드할까요?')){
+        await pushSnapshot(before,remote,bh);return;
+      }
+      await markConflict(remote);return;
+    }
+    // Never infer a destructive direction when metadata is unknown, stale, or inconsistent.
+    const known=Number.isSafeInteger(syncMeta.revision)&&syncMeta.revision>0;
+    const clean=!syncMeta.dirty&&(!syncMeta.baseHash||syncMeta.baseHash===bh);
+    if(!syncMeta.conflict&&known&&remote.data!==null&&remote.revision>syncMeta.revision&&clean){
+      await applyRemote(remote,rh,before);return;
+    }
+    if(!syncMeta.conflict&&known&&remote.data!==null&&remote.revision===syncMeta.revision&&syncMeta.dirty&&syncMeta.baseHash===rh){
+      await pushSnapshot(before,remote,bh);return;
+    }
+    await markConflict(remote);
+    if(manual)alert('서버와 기기 기록이 다릅니다. 설정에서 보관할 기록을 선택하세요.');
+  }catch(e){
+    syncError(e,manual);
+    if(e.status===409)try{await persistLocal();syncConflict=await readRemote();}catch{}
+  }finally{syncBusy=false;syncLabel(syncStatus);}
+}
+async function resolveSync(side){
+  if(syncBusy||!syncKey||!syncConflict||!idleForSync())return;
+  const displayed=syncConflict;
+  syncBusy=true;syncLabel('충돌 확인 중…');
+  try{
+    const remote=await readRemote(),before=librarySnapshot();
+    if(remote.revision!==displayed.revision||canonical(remote.data)!==canonical(displayed.data)){
+      await markConflict(remote);alert('서버 기록이 다시 변경됐습니다. 내용을 확인한 뒤 다시 선택하세요.');return;
+    }
+    if(side==='server'&&!remote.data){alert('서버에 가져올 기록이 없습니다.');return;}
+    const localHash=await snapshotHash(before),remoteHash=remote.data?await snapshotHash(remote.data):null;
+    if(!unchanged(before)||!idleForSync())throw Error('기기 기록이 변경됐습니다. 다시 확인하세요.');
+    const message=side==='server'
+      ?'서버의 '+remote.data.books.length+'권으로 현재 기기의 '+before.books.length+'권 전체 기록을 교체합니다. 서버는 변경하지 않습니다.'
+      :'현재 기기의 '+before.books.length+'권으로 서버의 '+(remote.data?.books.length??0)+'권 전체 기록을 교체합니다. 다른 기기에도 반영될 수 있습니다.';
+    if(!confirm(message+'\n양쪽의 기존 기록은 이 기기에 복구용 백업으로 보관됩니다. 계속할까요?')){syncLabel('충돌 · 자동 덮어쓰기 중단');return;}
+    app.inert=true;
+    try{
+      await saveRecovery(before,remote);
+      if(!unchanged(before))throw Error('기기 기록이 변경됐습니다. 다시 시도하세요.');
+      if(side==='server')await applyRemote(remote,remoteHash,before);
+      else await pushSnapshot(before,remote,localHash);
+    }finally{app.inert=false;}
+  }catch(e){
+    syncError(e,true);
+    if(e.status===409){try{await markConflict(await readRemote())}catch{}}
+  }finally{syncBusy=false;syncLabel(syncStatus);}
+}
+window.addEventListener('online',syncOnReturn);
+window.addEventListener('focus',syncOnReturn);
+window.addEventListener('pageshow',syncOnReturn);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncOnReturn()});
+(async()=>{
+  app.textContent='서재 불러오는 중…';
+  try{
+    db=await openDB();let d=await readState();
+    if(d){cats=d.cats;books=d.books;if(d.syncMeta)syncMeta={...syncMeta,...d.syncMeta};}
+    try{syncKey=localStorage.getItem(KEY_NAME)||'';}catch{}
+    try{syncRecoveryAvailable=!!await syncRecord('sync-recovery');}catch{}
+    syncInitialized=true;
+    syncStatus=syncKey?'저장된 인증키 · 서버 확인 중':'연결 안 됨';
+    render();if(syncKey)runSync(false);
+  }catch(e){app.textContent='기기 저장소를 열 수 없습니다. 브라우저 설정을 확인하고 다시 접속하세요.';}
+})();
 </script></html>
